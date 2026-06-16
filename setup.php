@@ -55,6 +55,7 @@ try {
         `category_id`    INT DEFAULT NULL,
         `published_year` INT DEFAULT NULL,
         `pdf_file`       VARCHAR(500) DEFAULT NULL,
+        `pdf_url`        VARCHAR(1000) DEFAULT NULL,
         `cover_image`    VARCHAR(500) DEFAULT NULL,
         `description`    TEXT DEFAULT NULL,
         `views`          INT NOT NULL DEFAULT 0,
@@ -66,6 +67,12 @@ try {
             FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE SET NULL
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     $success[] = "Table `books` ready.";
+
+    $stmt = $pdo->query("SHOW COLUMNS FROM `books` LIKE 'pdf_url'");
+    if (!$stmt->fetch()) {
+        $pdo->exec("ALTER TABLE `books` ADD COLUMN `pdf_url` VARCHAR(1000) DEFAULT NULL AFTER `pdf_file`");
+        $success[] = "Column `books.pdf_url` added.";
+    }
 
     // Slides
     $pdo->exec("CREATE TABLE IF NOT EXISTS `slides` (

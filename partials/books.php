@@ -30,6 +30,6 @@
   <!-- Load more -->
   <div class="load-more">
     <button class="btn-outline" id="loadMoreBtn" onclick="loadMore()" style="display:none"
-      data-en="Load More" data-km="ផ្ទុកបន្ថែម">Load More</button>
+      data-en="Load More" data-km="ផ្ទុកបន្ថែម">Load More</button> 
   </div>
 </main>

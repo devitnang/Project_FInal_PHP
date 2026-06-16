@@ -46,10 +46,10 @@ function renderBookRows(rows){
   if(!rows.length){tb.innerHTML=`<tr class="empty-row"><td colspan="9">No books found</td></tr>`;return}
   tb.innerHTML=rows.map(b=>{
     let pdfBadge;
-    if(b.pdf_file){
-      pdfBadge=`<span class="badge badge-green">📄 File</span>`;
-    } else if(b.pdf_url){
+    if(b.pdf_url){
       pdfBadge=`<a class="badge badge-blue" href="${esc(b.pdf_url)}" target="_blank" rel="noopener" title="Open PDF URL">🔗 URL</a>`;
+    } else if(b.pdf_file){
+      pdfBadge=`<span class="badge badge-green">📄 File</span>`;
     } else {
       pdfBadge=`<span class="badge badge-gray">None</span>`;
     }
@@ -105,7 +105,7 @@ function openBookModal(book=null){
   if(book?.cover_image){prev.querySelector('img').src=`../uploads/covers/${book.cover_image}`;prev.style.display='block';}
   else{prev.style.display='none';}
   // Restore PDF tab state
-  const hasPdfUrl = book?.pdf_url && !book?.pdf_file;
+  const hasPdfUrl = !!book?.pdf_url;
   switchPdfTab(hasPdfUrl ? 'url' : 'upload');
   document.getElementById('bPdfUrl').value = book?.pdf_url||'';
   document.getElementById('pdfName').textContent = book?.pdf_file?`Current: ${book.pdf_file}`:'No file chosen';

@@ -11,12 +11,7 @@
             <span>SETEC Library</span>
           </div>
           <p class="footer-desc">SETEC Library provides excellent tertiary education resources.</p>
-          <div class="footer-socials">
-            <a class="social-link" target="_blank" href="https://facebook.com" aria-label="Facebook" style="--social-color:#1877f2"><i class="fa-brands fa-facebook-f"></i></a>
-            <a class="social-link" target="_blank" href="https://github.com" aria-label="GitHub" style="--social-color:#24292e"><i class="fa-brands fa-github"></i></a>
-            <a class="social-link" target="_blank" href="https://instagram.com" aria-label="Instagram" style="--social-color:#e1306c"><i class="fa-brands fa-instagram"></i></a>
-            <a class="social-link" target="_blank" href="https://linkedin.com" aria-label="LinkedIn" style="--social-color:#0077b5"><i class="fa-brands fa-linkedin-in"></i></a>
-          </div>
+          <div class="footer-socials"></div>
         </div>
         <div class="footer-col">
           <span class="footer-title">Resources</span>

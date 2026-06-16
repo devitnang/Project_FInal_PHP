@@ -30,24 +30,54 @@ function db(): PDO {
     return $pdo;
 }
 
+function viewerUrl(string $url): string {
+    $url = trim($url);
+    if ($url === '' || !filter_var($url, FILTER_VALIDATE_URL)) {
+        return '';
+    }
+
+    $parts = parse_url($url);
+    $host = strtolower($parts['host'] ?? '');
+    $path = $parts['path'] ?? '';
+
+    if (preg_match('/(^|\.)drive\.google\.com$/', $host)) {
+        if (preg_match('~/file/d/([^/]+)~', $path, $m)) {
+            return 'https://drive.google.com/file/d/' . rawurlencode($m[1]) . '/preview';
+        }
+
+        parse_str($parts['query'] ?? '', $query);
+        if (!empty($query['id'])) {
+            return 'https://drive.google.com/file/d/' . rawurlencode($query['id']) . '/preview';
+        }
+    }
+
+    return $url;
+}
+
 // ─── Fetch book ───────────────────────────────────────────────────────────────
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 if (!$id) { header('Location: index.php'); exit(); }
 
-$stmt = db()->prepare("SELECT id, title, author, pdf_file, status FROM books WHERE id=?");
+$stmt = db()->prepare("SELECT id, title, author, pdf_file, pdf_url, status FROM books WHERE id=?");
 $stmt->execute([$id]);
 $book = $stmt->fetch();
 
-if (!$book || $book['status'] !== 'active' || !$book['pdf_file']) {
+if (!$book || $book['status'] !== 'active' || (!$book['pdf_file'] && !$book['pdf_url'])) {
     header('Location: index.php');
     exit();
 }
 
 $title  = htmlspecialchars($book['title'],  ENT_QUOTES, 'UTF-8');
 $author = htmlspecialchars($book['author'], ENT_QUOTES, 'UTF-8');
-$pdfSrc = 'api/view.php?id=' . $id;
+$remotePdfSrc = $book['pdf_url'] ? viewerUrl($book['pdf_url']) : '';
+$pdfSrc = $remotePdfSrc ?: ($book['pdf_file'] ? 'api/view.php?id=' . $id : '');
+if ($pdfSrc === '') {
+    header('Location: index.php');
+    exit();
+}
 $dlHref = 'api/download.php?id=' . $id;
 $backHref = 'index.php';
+$hasRemotePdf = $remotePdfSrc !== '';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -56,8 +86,10 @@ $backHref = 'index.php';
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><?= $title ?> — SETEC Library</title>
   <link rel="icon" type="image/png" href="assets/images/logo.png">
-  <!-- Preload the PDF so it starts downloading immediately -->
-  <link rel="preload" href="<?= $pdfSrc ?>" as="fetch" crossorigin="use-credentials">
+  <?php if (!$hasRemotePdf): ?>
+  <!-- Preload uploaded PDFs so they start downloading immediately -->
+  <link rel="preload" href="<?= htmlspecialchars($pdfSrc, ENT_QUOTES, 'UTF-8') ?>" as="fetch" crossorigin="use-credentials">
+  <?php endif; ?>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -202,9 +234,9 @@ $backHref = 'index.php';
       <div class="viewer-title"><?= $title ?></div>
       <div class="viewer-author"><?= $author ?></div>
     </div>
-    <a href="<?= $dlHref ?>" class="btn-download-bar" download title="Download PDF">
+    <a href="<?= htmlspecialchars($dlHref, ENT_QUOTES, 'UTF-8') ?>" class="btn-download-bar" <?= $hasRemotePdf ? 'target="_blank" rel="noopener"' : 'download' ?> title="<?= $hasRemotePdf ? 'Open PDF Source' : 'Download PDF' ?>">
       <i class="fa-solid fa-download"></i>
-      <span>Download</span>
+      <span><?= $hasRemotePdf ? 'Open Source' : 'Download' ?></span>
     </a>
   </div>
 
@@ -218,7 +250,7 @@ $backHref = 'index.php';
   <iframe
     class="viewer-frame"
     id="pdfFrame"
-    src="<?= $pdfSrc ?>"
+    src="<?= htmlspecialchars($pdfSrc, ENT_QUOTES, 'UTF-8') ?>"
     title="<?= $title ?>"
     onload="document.getElementById('loadingOverlay').classList.add('hidden')"
   ></iframe>

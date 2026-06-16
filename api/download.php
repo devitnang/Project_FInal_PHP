@@ -17,7 +17,7 @@ if (!$id) {
     respond(['error' => 'Book ID required'], 400);
 }
 
-$stmt = db()->prepare("SELECT title, pdf_file, status FROM books WHERE id=?");
+$stmt = db()->prepare("SELECT title, pdf_file, pdf_url, status FROM books WHERE id=?");
 $stmt->execute([$id]);
 $book = $stmt->fetch();
 
@@ -29,9 +29,21 @@ if ($book['status'] !== 'active') {
     header('Content-Type: application/json');
     respond(['error' => 'Book not available'], 403);
 }
-if (!$book['pdf_file']) {
+if (!$book['pdf_file'] && !$book['pdf_url']) {
     header('Content-Type: application/json');
     respond(['error' => 'No PDF available for this book'], 404);
+}
+
+if (!$book['pdf_file'] && $book['pdf_url']) {
+    $url = trim($book['pdf_url']);
+    if (!filter_var($url, FILTER_VALIDATE_URL)) {
+        header('Content-Type: application/json');
+        respond(['error' => 'Invalid PDF URL for this book'], 400);
+    }
+
+    db()->prepare("UPDATE books SET downloads = downloads + 1 WHERE id=?")->execute([$id]);
+    header('Location: ' . $url, true, 302);
+    exit();
 }
 
 $filePath = UPLOAD_DIR . 'books/' . $book['pdf_file'];

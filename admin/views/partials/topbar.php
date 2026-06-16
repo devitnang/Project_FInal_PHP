@@ -71,7 +71,7 @@
         <div class="profile-divider"></div>
 
         <!-- Sign Out -->
-        <a href="#" class="profile-item text-red" onclick="event.preventDefault(); fetch('<?= API_BASE ?>/auth.php?action=logout').then(() => { window.location.href = '../index.php'; });">
+        <a href="#" class="profile-item text-red" onclick="event.preventDefault(); fetch('<?= API_BASE ?>/auth.php?action=logout').then(() => { window.location.href = 'index.php'; });">
           <i class="fa-solid fa-right-from-bracket"></i>
           <span data-admin-i18n="signOut">Sign out</span>
         </a>

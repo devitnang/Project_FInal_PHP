@@ -120,7 +120,8 @@ button { cursor: pointer; border: none; background: none; font: inherit; }
   overflow-y: auto;
   animation: mobileMenuFadeIn 0.2s ease-out;
 }
-.navbar.mobile-open .mobile-dropdown {
+.navbar.mobile-open .mobile-dropdown,
+.mobile-dropdown.open {
   display: block;
 }
 @keyframes mobileMenuFadeIn {
@@ -241,7 +242,8 @@ button { cursor: pointer; border: none; background: none; font: inherit; }
               visibility 0.22s;
   pointer-events: none;
 }
-.dropdown.open .dropdown-menu {
+.dropdown.open .dropdown-menu,
+.dropdown-menu.active {
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
@@ -1912,7 +1914,6 @@ body.page-loaded .slideshow {
 [data-theme="dark"] .social-link[href*="github.com"] {
   --social-color: #ffffff !important;
 }
-
 
 
 
